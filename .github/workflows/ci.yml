@@ -57,6 +57,22 @@ jobs:
               createdAt: { $type: "date" }, updatedAt: { $type: "date" }, version: { $type: "long" } });
             print(`documentos: ${total}, com os tipos certos: ${ok}`);
             if (total === 0 || ok !== total) { quit(1); }'
+      - name: Documento antigo, sem version nem updatedAt (posts 1 a 6)
+        if: ${{ !cancelled() }}
+        run: |
+          url=http://localhost:8082; key='X-Api-Key: lkd-demo-key'; ct='Content-Type: application/json'
+          insert() { docker compose exec -T mongo mongosh lkd --quiet --eval "print(db.products.insertOne({ name: \"Antigo\", sku: \"$1\", price: NumberDecimal(\"10.00\"), stock: NumberInt(3), createdAt: new Date() }).insertedId.toString())" | tail -1; }
+          a=$(insert ANTIGO-1); b=$(insert ANTIGO-2)
+          put='{"name":"Atualizado","sku":"ANTIGO-1","price":11.00,"stock":4,"version":0}'
+          curl -s $url/api/products/$a | tee old.json; echo
+          jq -e '.version == 0 and .updatedAt == null' old.json
+          curl -s -X PUT -H "$ct" -H "$key" -d "$put" $url/api/products/$a | tee put.json; echo
+          jq -e '.version == 1 and .updatedAt != null and .stock == 4' put.json
+          curl -s -X PUT -H "$ct" -H "$key" -d "$put" $url/api/products/$a | jq -e '.status == 409 and .expectedVersion == 0'
+          curl -s -X POST -H "$ct" -H "$key" -d '{"delta":-1}' $url/api/products/$b/stock-movements | jq -e '.version == 1 and .stock == 2'
+          docker compose exec -T mongo mongosh lkd --quiet --eval '
+            const n = db.products.countDocuments({ sku: /^ANTIGO-/, version: { $type: "long" } });
+            print(`${n} de 2 com version int64`); if (n !== 2) quit(1);'
       - name: Respostas reais de stats e de uma página
         run: |
           curl -sS http://localhost:8082/api/products/stats; echo

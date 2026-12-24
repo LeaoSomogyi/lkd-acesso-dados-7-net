@@ -211,6 +211,6 @@ public sealed class OpenApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(rawExample, Assert.Single(property.GetProperty("examples").EnumerateArray()).GetRawText());
     }
 
-    private static async Task<JsonDocument> GetDocumentAsync() =>
+    private async Task<JsonDocument> GetDocumentAsync() =>
         JsonDocument.Parse(await factory.CreateClient().GetStringAsync("/openapi/v1.json"));
 }
