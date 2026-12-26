@@ -480,7 +480,12 @@ iguais nos dois repos.
 
 ### Resultados
 
-_(preenchido após a validação local)_
+| Rodada | req/s (mín–máx) | p50 | p95 | p99 | p95 por operação (página / busca / get / stats / movimento) |
+|---|---|---|---|---|---|
+| Fria (mediana usada no artigo) | 7.544 (7.237–7.911) | 4,7 ms | 13,1 ms | 47,6 ms | 14,0 / 15,2 / 11,8 / 15,1 / 12,2 ms |
+| Quente | 9.351 (9.001–9.769) | 4,7 ms | 9,0 ms | 21,2 ms | 9,4 / 10,4 / 7,6 / 9,2 / 7,7 ms |
+
+Medianas das rodadas 2 a 5 (5 rodadas, `down -v` entre elas; a quente é a segunda carga no mesmo container), 25/12/2026, Apple M5 **na bateria**, Docker 29.9.3, k6 v2.4.0, 2 CPUs e 1 GB por app, .NET 10.0.16 e ASP.NET Core 10. Estoque dos 5 produtos disputados de volta a 100 em todas as cargas, sem erro HTTP.
 
 ## 16. Estrutura de pastas
 
